@@ -3,50 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Adivinho Sua Idade — Pelas suas lembranças</title>
-  <meta name="description" content="Um jogo nostálgico brasileiro: responda sobre coisas que você viveu e descubra que idade suas lembranças revelam.">
-  <meta name="theme-color" content="#f2a65a">
+  <title>Idade Cultural — Eu sei a sua verdadeira idade</title>
+  <meta name="description" content="Você tem uma idade no RG e outra nas lembranças. Descubra a segunda.">
+  <meta name="theme-color" content="#f5f0e2">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Adivinho Sua Idade">
-  <meta property="og:title" content="Adivinho Sua Idade">
-  <meta property="og:description" content="Pelas suas lembranças, eu descubro sua idade. É grátis e sem cadastro!">
-  <meta property="og:url" content="https://seu-site.example/adivinho">
-  <meta property="og:image" content="https://seu-site.example/assets/og-image.png">
+  <meta property="og:site_name" content="Idade Cultural">
+  <meta property="og:title" content="Idade Cultural — Eu sei a sua verdadeira idade">
+  <meta property="og:description" content="Não a do RG. A das suas lembranças.">
+  <!-- Metadados de publicação: gerados a partir de js/config.js. -->
+  <!-- publication-meta:start -->
+  <!-- publication-meta:end -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Adivinho Sua Idade">
-  <meta name="twitter:description" content="Pelas suas lembranças, eu descubro sua idade.">
-  <meta name="twitter:image" content="https://seu-site.example/assets/og-image.png">
+  <meta name="twitter:title" content="Idade Cultural — Eu sei a sua verdadeira idade">
+  <meta name="twitter:description" content="Não a do RG. A das suas lembranças.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Adivinho Sua Idade","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"pt-BR","description":"Jogo de adivinhação de idade baseado em lembranças brasileiras.","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Idade Cultural","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"pt-BR","description":"Um jogo que estima sua idade a partir de lembranças brasileiras.","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <header class="landing-header"><a class="brand" href="index.html">IDADE <strong>CULTURAL</strong></a><span>ARQUIVO DE LEMBRANÇAS / BR</span></header>
   <main id="conteudo" class="landing">
     <section class="hero" aria-labelledby="titulo">
-      <div class="sunburst" aria-hidden="true"><span></span><span></span><span></span></div>
-      <p class="eyebrow">Um passeio pelas suas lembranças</p>
-      <div class="mascot mascot--hello" aria-hidden="true">
-        <svg viewBox="0 0 96 96"><path d="M22 27C11 40 12 70 29 80c15 9 44 0 49-23 4-18-8-34-27-36-10-1-22 0-29 6Z"/><circle cx="37" cy="48" r="3"/><circle cx="63" cy="48" r="3"/><path class="mouth" d="M39 61q11 10 22 0"/></svg>
+      <div class="hero-copy">
+        <p class="eyebrow">Uma investigação nada confidencial</p>
+        <h1 id="titulo">Eu sei a sua <span>verdadeira idade.</span></h1>
+        <p class="tagline">Não a do RG. A das suas lembranças.</p>
+        <p class="notice">Você tem duas idades. Responda com sinceridade e eu descubro a segunda.</p>
+        <div class="hero-actions">
+          <a id="start-button" class="button button--primary button--large" href="jogo.html">Pode me testar <span aria-hidden="true">→</span></a>
+          <button id="landing-sound" class="icon-button landing-sound" type="button" aria-pressed="false" aria-label="Ativar sons">
+            <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 1a3 3 0 0 1 0 4m2-7a7 7 0 0 1 0 10"/></svg>
+            <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 1 5 5m0-5-5 5"/></svg>
+          </button>
+        </div>
+        <p class="trust-row">Roda no seu navegador. Nada é enviado.</p>
       </div>
-      <h1 id="titulo">Adivinho<br><em>Sua Idade</em></h1>
-      <p class="tagline">Pelas suas lembranças, eu descubro sua idade</p>
-      <p class="notice">Se você não viveu ou não lembra, responda com sinceridade. Assim eu acerto mais.</p>
-      <div class="hero-actions">
-        <a id="start-button" class="button button--primary button--large" href="jogo.html">Começar</a>
-        <button id="landing-sound" class="icon-button landing-sound" type="button" aria-pressed="false" aria-label="Ativar sons">
-          <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 1a3 3 0 0 1 0 4m2-7a7 7 0 0 1 0 10"/></svg>
-          <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 1 5 5m0-5-5 5"/></svg>
-        </button>
+      <div class="hero-visual">
+        <div class="sample-card">
+          <span class="sample-label">AMOSTRA DO ARQUIVO / 01</span>
+          <p>Você gravava as paradas de sucesso do rádio em fita cassete?</p>
+          <span class="sample-answer">SIM [ ] &nbsp; NÃO [ ] &nbsp; NÃO SEI [ ]</span>
+          <svg class="cassette" viewBox="0 0 260 155" aria-hidden="true">
+            <rect x="4" y="4" width="252" height="147" rx="4" fill="#f2c94c" stroke="#111" stroke-width="6"/>
+            <rect x="25" y="20" width="210" height="91" fill="#f5f0e2" stroke="#111" stroke-width="5"/>
+            <rect x="61" y="48" width="138" height="42" fill="#111"/>
+            <circle cx="87" cy="69" r="15" fill="#f5f0e2"/><circle cx="173" cy="69" r="15" fill="#f5f0e2"/>
+            <circle cx="87" cy="69" r="5" fill="#111"/><circle cx="173" cy="69" r="5" fill="#111"/>
+            <path d="M55 150 70 121h120l15 29M90 135h80" stroke="#111" stroke-width="5"/>
+          </svg>
+        </div>
+        <div class="hero-stamp" aria-hidden="true">IDADE<br>CULTURAL</div>
       </div>
-      <div class="trust-row"><span>Sem cadastro</span><span aria-hidden="true">•</span><span>Sem rastreamento</span><span aria-hidden="true">•</span><span>Uma boa risada</span></div>
     </section>
   </main>
   <footer class="site-footer">
-    <a href="https://seu-link-pix.example" id="support-link">Apoiar via Pix</a>
-    <span>Ajuda a pagar o servidor</span>
+    <a class="pix-link" hidden>Apoiar via Pix</a>
     <a href="privacidade.html">Privacidade</a>
-    <a href="mailto:contato@seu-site.example">Contato</a>
+    <a class="contact-link" hidden>Contato</a>
+    <span>Feito para quem tem lembranças.</span>
   </footer>
   <script src="js/config.js"></script><script src="js/site.js"></script>
 </body>

@@ -1,9 +1,14 @@
 (function () {
   "use strict";
   if (!window.APP_CONFIG) return;
-  document.querySelectorAll(".pix-link, #support-link").forEach((link) => link.href = APP_CONFIG.pixUrl);
-  document.querySelectorAll(".contact-link").forEach((link) => link.href = "mailto:" + APP_CONFIG.contactEmail);
-  document.querySelectorAll(".contact-link").forEach((link) => link.textContent = APP_CONFIG.contactEmail);
+  document.querySelectorAll(".pix-link").forEach((link) => { if (APP_CONFIG.pixUrl) { link.href = APP_CONFIG.pixUrl; link.hidden = false; } });
+  document.querySelectorAll(".contact-link").forEach((link) => {
+    if (APP_CONFIG.contactEmail) {
+      const target = link.matches("a") ? link : link.querySelector(".contact-email");
+      target.href = "mailto:" + APP_CONFIG.contactEmail;
+      link.hidden = false;
+    }
+  });
   const button = document.getElementById("landing-sound");
   const start = document.getElementById("start-button");
   if (button && start) button.addEventListener("click", () => {

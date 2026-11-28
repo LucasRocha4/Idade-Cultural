@@ -1,11 +1,15 @@
 /* Configuração pública; pode ser editada sem alterar o motor. */
 (function (root) {
   const CONFIG = {
-    siteName: "Adivinho Sua Idade",
-    tagline: "Pelas suas lembranças, eu descubro sua idade",
-    shortUrl: "https://seu-site.example/adivinho",
-    pixUrl: "https://seu-link-pix.example",
-    contactEmail: "contato@seu-site.example",
+    siteName: "Idade Cultural",
+    tagline: "Eu sei a sua verdadeira idade.",
+    // PREENCHER antes de publicar: URL pública completa da página inicial.
+    shortUrl: "",
+    // PREENCHER: URL pública completa da imagem OG (1200x630).
+    ogImageUrl: "",
+    // PREENCHER se quiser receber apoio e contato.
+    pixUrl: "",
+    contactEmail: "",
     engine: {
       minAge: 10,
       maxAge: 75,

@@ -1,16 +1,16 @@
-# Adivinho Sua Idade
+# Idade Cultural
 
-Jogo estático em português do Brasil que estima a idade a partir de lembranças vividas no Brasil. Todo o cálculo acontece no navegador; não há backend, login, cookies ou analytics.
+Você tem uma idade no RG e outra nas lembranças. O Idade Cultural estima a segunda. Todo o cálculo acontece no navegador; não há backend, login, cookies ou analytics.
 
 ## Rodar localmente
 
 Não há build nem dependências. Em um servidor estático local, por exemplo:
 
 ```sh
-python3 -m http.server 8080
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Abra `http://localhost:8080`. A execução direta via `file://` não é recomendada, principalmente para Clipboard API e Web Share.
+Abra `http://localhost:8000`. Se a porta estiver ocupada, escolha outra. A execução direta via `file://` não é recomendada, principalmente para Clipboard API e Web Share.
 
 ## Testes
 
@@ -60,12 +60,19 @@ Todas as metas do simulador foram atingidas. Como melhoria futura, priorizaria i
 Edite [js/config.js](./js/config.js):
 
 - nome e subtítulo do site;
-- URL curta usada no card e no QR Code;
-- destino Pix e e-mail;
+- `shortUrl`: URL pública completa da página inicial, usada no card, no QR Code e nos metadados;
+- `ogImageUrl`: URL pública completa de `assets/og-image.png`;
+- `pixUrl` e `contactEmail`: destino Pix e e-mail (opcionais; os links ficam ocultos quando vazios);
 - parâmetros do motor (idades, confiança, parada e penalidades);
 - dimensões dos cards.
 
-Antes de publicar, substitua `seu-site.example` pelos URLs reais também em `index.html` (`og:image` e JSON-LD, se necessário).
+Os campos a preencher estão marcados com `PREENCHER` e começam vazios. No teste local, o QR Code usa a URL da página inicial do servidor local. Antes de publicar, preencha os dois URLs públicos e execute:
+
+```sh
+node scripts/publication-metadata.js
+```
+
+O comando atualiza os metadados estáticos de `index.html` (Open Graph, Twitter e JSON-LD) a partir da configuração. Execute-o novamente sempre que mudar esses URLs: redes sociais não costumam executar JavaScript para ler metadados. O site continua estático e não precisa de build ou dependências.
 
 ## Adicionar perguntas
 
@@ -107,7 +114,7 @@ Todo o projeto pode ser hospedado como pasta estática:
 - **Vercel:** importe como “Other”, output directory `.` e build command vazio.
 - **GitHub Pages:** habilite Pages com GitHub Actions ou publicação da branch/pasta raiz.
 
-Configure o domínio DNS do provedor, habilite HTTPS e redirecione HTTP para HTTPS. Depois, troque os placeholders em `config.js`, o `og:image` e quaisquer URLs canônicas. A imagem de compartilhamento está em [assets/og-image.png](./assets/og-image.png).
+Configure o domínio DNS do provedor, habilite HTTPS e redirecione HTTP para HTTPS. Preencha a configuração e atualize os metadados estáticos como descrito acima. A imagem de compartilhamento está em [assets/og-image.png](./assets/og-image.png).
 
 ## Privacidade
 
@@ -151,4 +158,4 @@ As seguintes perguntas têm período ou alcance regional ainda estimado e precis
 ## Créditos e licença de terceiros
 
 O projeto contém apenas arte própria em HTML/CSS/SVG/Canvas. A biblioteca local qrcodejs mantém seu aviso MIT em `js/vendor/LICENSE-qrcodejs.txt`.
-# Idade-Cultural
+As fontes Liberation Sans Narrow, Liberation Sans e Liberation Mono são hospedadas localmente; suas licenças estão em `assets/fonts/`.

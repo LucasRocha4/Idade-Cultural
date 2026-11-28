@@ -1,1 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#fff8e9"/><circle cx="1040" cy="90" r="170" fill="#f2bf4d" opacity=".45"/><circle cx="100" cy="570" r="180" fill="#db6b2c" opacity=".15"/><text x="80" y="170" font-family="Trebuchet MS,sans-serif" font-size="32" font-weight="bold" fill="#a94319">UM JOGO DE MEMÓRIAS BRASILEIRAS</text><text x="80" y="300" font-family="Trebuchet MS,sans-serif" font-size="98" font-weight="900" fill="#28251f">Adivinho</text><text x="80" y="405" font-family="Georgia,serif" font-style="italic" font-size="108" font-weight="bold" fill="#db6b2c">Sua Idade</text><text x="84" y="500" font-family="Trebuchet MS,sans-serif" font-size="30" fill="#746b5d">Pelas suas lembranças, eu descubro sua idade.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <style>
+    @font-face{font-family:ArchiveDisplay;src:url('fonts/LiberationSansNarrow-Bold.ttf')}
+    @font-face{font-family:ArchiveSans;src:url('fonts/LiberationSans-Regular.ttf')}
+    @font-face{font-family:ArchiveMono;src:url('fonts/LiberationMono-Regular.ttf')}
+  </style>
+  <rect width="1200" height="630" fill="#f5f0e2"/>
+  <rect x="48" y="46" width="1110" height="545" fill="#111"/>
+  <rect x="36" y="34" width="1110" height="545" fill="#fffdf6" stroke="#111" stroke-width="5"/>
+  <rect x="39" y="37" width="1104" height="75" fill="#f2c94c"/>
+  <path d="M36 112h1110" stroke="#111" stroke-width="5"/>
+  <text x="70" y="89" font-family="ArchiveDisplay, sans-serif" font-weight="bold" font-size="42" fill="#111">IDADE CULTURAL</text>
+  <text x="1105" y="85" text-anchor="end" font-family="ArchiveMono, monospace" font-size="19" fill="#111">ARQUIVO DE LEMBRANÇAS / BR</text>
+  <text x="75" y="191" font-family="ArchiveMono, monospace" font-size="21" fill="#111">SUA FICHA ESTÁ PRONTA.</text>
+  <text x="72" y="294" font-family="ArchiveDisplay, sans-serif" font-weight="bold" font-size="90" fill="#111">EU SEI A SUA</text>
+  <text x="72" y="385" font-family="ArchiveDisplay, sans-serif" font-weight="bold" font-size="76" fill="#9b1d13">VERDADEIRA IDADE.</text>
+  <path d="M75 420h650" stroke="#111" stroke-width="4"/>
+  <text x="75" y="469" font-family="ArchiveSans, sans-serif" font-size="27" fill="#111">Não a do RG. A das suas lembranças.</text>
+  <g transform="translate(785 218) rotate(5 150 100)">
+    <rect x="7" y="8" width="290" height="190" fill="#111"/>
+    <rect x="0" y="0" width="290" height="190" fill="#f2c94c" stroke="#111" stroke-width="5"/>
+    <rect x="26" y="23" width="238" height="115" fill="#fffdf6" stroke="#111" stroke-width="5"/>
+    <rect x="63" y="53" width="164" height="55" fill="#111"/>
+    <circle cx="95" cy="80" r="20" fill="#fffdf6"/><circle cx="195" cy="80" r="20" fill="#fffdf6"/>
+    <circle cx="95" cy="80" r="6" fill="#111"/><circle cx="195" cy="80" r="6" fill="#111"/>
+    <path d="M55 188 73 153h145l18 35M104 170h82" fill="none" stroke="#111" stroke-width="5"/>
+  </g>
+  <g transform="translate(825 464) rotate(-8)">
+    <rect width="250" height="54" fill="#fffdf6" stroke="#9b1d13" stroke-width="5"/>
+    <text x="125" y="37" text-anchor="middle" font-family="ArchiveDisplay, sans-serif" font-weight="bold" font-size="30" fill="#9b1d13">IDADE CULTURAL</text>
+  </g>
+</svg>

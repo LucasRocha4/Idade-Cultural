@@ -17,16 +17,36 @@
     tv: "TV e desenhos", música: "Música", gíria: "Gírias", história: "História e esporte"
   };
   const reactions = {
-    info: ["Hmm, isso me ajudou muito…", "Essa lembrança acendeu um farol!", "Agora o mapa ficou mais claro.", "Boa pista. Minhas engrenagens gostaram.", "Essa resposta vale ouro!"],
-    streak: ["Você é difícil de ler, hein?", "Três de três: o mistério aumenta!", "Tô folheando muitas gavetas por aqui.", "Seu tempo tem agenda própria, parece."],
-    confidence: ["Estou chegando perto…", "A névoa está passando!", "Meu palpite ganhou confiança.", "A memória coletiva já está apontando."],
-    surprise: ["Opa, essa me surpreendeu.", "Olha, não esperava essa lembrança!", "Essa mudou o rumo da conversa.", "Você gosta de desafiar minha bolinha, hein?"]
+    info: [
+      (q) => q.categoria + ": essa resposta deixou registro.",
+      (q) => q.categoria + ": anotado. Isso diz bastante.",
+      (q) => "Sua resposta em " + q.categoria + " foi uma boa prova.",
+      (q) => q.categoria + ": essa resposta pesa na ficha."
+    ],
+    streak: [
+      (q) => "Mais um não em " + q.categoria + ". Estou anotando.",
+      (q) => q.categoria + ": também não. Interessante.",
+      (q) => "Outra resposta negativa, agora em " + q.categoria + ".",
+      (q) => q.categoria + ": outro não. Isso também conta."
+    ],
+    confidence: [
+      (q) => "Sua resposta em " + q.categoria + " reforçou o palpite.",
+      (q) => q.categoria + ": a ficha está ficando convincente.",
+      (q) => "Depois dessa de " + q.categoria + ", estou mais seguro.",
+      (q) => q.categoria + ": mais um detalhe registrado."
+    ],
+    surprise: [
+      (q) => "Sua resposta em " + q.categoria + " contrariou meu palpite.",
+      (q) => q.categoria + ": essa eu não esperava.",
+      (q) => "A resposta sobre " + q.categoria + " mudou a conta.",
+      (q) => q.categoria + ": vou rever minhas suspeitas."
+    ]
   };
-  const answerLabels = { yes: "Sim, vivi isso", no: "Não vivi", unsure: "Não lembro bem" };
+  const answerLabels = { yes: "Vivi, sim.", no: "Não vivi.", unsure: "Não tenho certeza." };
 
   function updateLinks() {
-    document.querySelectorAll(".pix-link, #support-link").forEach((link) => link.href = APP_CONFIG.pixUrl);
-    document.querySelectorAll(".contact-link").forEach((link) => { link.href = "mailto:" + APP_CONFIG.contactEmail; link.textContent = APP_CONFIG.contactEmail; });
+    document.querySelectorAll(".pix-link").forEach((link) => { if (APP_CONFIG.pixUrl) { link.href = APP_CONFIG.pixUrl; link.hidden = false; } });
+    document.querySelectorAll(".contact-link").forEach((link) => { if (APP_CONFIG.contactEmail) { link.href = "mailto:" + APP_CONFIG.contactEmail; link.hidden = false; } });
   }
 
   function initAudio() {
@@ -61,13 +81,13 @@
     if (soundEnabled) tone(600);
   }
 
-  function pickReaction(key) {
+  function pickReaction(key, question) {
     const list = reactions[key];
     const previous = lastReaction[key];
     let index = Math.floor(Math.random() * list.length);
     if (list.length > 1 && index === previous) index = (index + 1) % list.length;
     lastReaction[key] = index;
-    return list[index];
+    return list[index](question);
   }
 
   function expectedAnswer(question, year) {
@@ -79,11 +99,11 @@
     const confidence = engine.analyzePosterior(state.posterior, state.years).massNearPeak >= .6;
     const peakIndex = state.posterior.indexOf(Math.max(...state.posterior));
     const question = QUESTIONS.find((q) => q.id === entry.questionId);
-    if (noStreak) return { text: pickReaction("streak"), mood: "thinking" };
-    if (entry.entropyDrop > .25) return { text: pickReaction("info"), mood: "happy" };
-    if (entry.answer !== "unsure" && expectedAnswer(question, state.years[peakIndex]) !== entry.answer) return { text: pickReaction("surprise"), mood: "surprised" };
-    if (confidence) return { text: pickReaction("confidence"), mood: "happy" };
-    return { text: "Sua memória está montando um quebra-cabeça…", mood: "thinking" };
+    if (noStreak) return pickReaction("streak", question);
+    if (entry.entropyDrop > .25) return pickReaction("info", question);
+    if (entry.answer !== "unsure" && expectedAnswer(question, state.years[peakIndex]) !== entry.answer) return pickReaction("surprise", question);
+    if (confidence) return pickReaction("confidence", question);
+    return pickReaction("info", question);
   }
 
   function renderQuestion(initial = false) {
@@ -97,9 +117,6 @@
     $("progress-fill").style.width = Math.min(100, 5 + state.answered.length * 5) + "%";
     $("question-count").textContent = state.answered.length ? "Lembrança " + (state.answered.length + 1) : "Primeira lembrança";
     $("micro-reaction").textContent = initial ? "" : (state.lastReactionText || "");
-    const mascot = $("mascot");
-    mascot.className = "mascot mascot--" + (state.lastMood || "thinking") + " pop";
-    setTimeout(() => mascot.classList.remove("pop"), 230);
     questionView.hidden = false;
     resultView.hidden = true;
     requestAnimationFrame(() => $("question-text").focus({ preventScroll: true }));
@@ -109,17 +126,15 @@
     initAudio(); tone(480 + (answer === "yes" ? 80 : answer === "no" ? -50 : 0));
     state = engine.answer(state, answer, Math.random);
     if (!state.finished) {
-      const reaction = chooseReaction(state.answered[state.answered.length - 1]);
-      state.lastReactionText = reaction.text;
-      state.lastMood = reaction.mood;
+      state.lastReactionText = chooseReaction(state.answered[state.answered.length - 1]);
     }
     renderQuestion();
   }
 
   function factorText() {
     const decisive = state.result.decisive;
-    if (!decisive) return "Sua combinação de respostas fez a diferença.";
-    return "Você respondeu “" + answerLabels[decisive.answer] + "” a “" + decisive.question.texto.replace(/\?$/, "?") + "” — e essa foi a pista mais forte.";
+    if (!decisive) return "O conjunto das suas respostas fez a diferença.";
+    return "Você respondeu “" + answerLabels[decisive.answer] + "” a “" + decisive.question.texto + "” Essa foi a prova mais forte.";
   }
 
   function revealingAnswers() {
@@ -133,12 +148,12 @@
   }
 
   function comments(age) {
-    if (age <= 14) return "Tem memória novinha no pedaço — e já entende de nostalgia.";
-    if (age <= 22) return "Você chegou a tempo de pegar telas, trends e muitas fases.";
-    if (age <= 35) return "Seu catálogo vai de locadora a streaming — respeita isso!";
-    if (age <= 50) return "Você viu tanta coisa mudar que quase precisa de controle remoto da vida.";
-    if (age <= 62) return "Sua memória tem cheiro de papel, vinil e domingo em família.";
-    return "Uma enciclopédia viva, com histórias pra muito além de qualquer algoritmo.";
+    if (age <= 14) return "Suas lembranças são recentes. Já deixaram pistas suficientes.";
+    if (age <= 22) return "Suas referências têm endereço próprio. Eu anotei.";
+    if (age <= 35) return "Suas respostas entregaram mais do que você planejava.";
+    if (age <= 50) return "Você reconheceu as pistas. Eu reconheci o padrão.";
+    if (age <= 62) return "Tem muita história nas suas respostas. E algumas provas.";
+    return "Suas lembranças têm repertório. Minha estimativa tem recibo.";
   }
 
   function renderResult() {
@@ -155,14 +170,12 @@
   function start() {
     state = engine.initialize(QUESTIONS, config);
     state.lastReactionText = "";
-    state.lastMood = "thinking";
     renderQuestion(true);
   }
 
   function goBack() {
     if (!engine.undo(state)) return;
-    state.lastReactionText = "Voltei exatamente à pergunta anterior.";
-    state.lastMood = "thinking";
+    state.lastReactionText = "Pergunta anterior. Sua resposta saiu da ficha.";
     tone(350, .05);
     renderQuestion();
   }
