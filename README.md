@@ -35,7 +35,7 @@ As sementes de calibração e validação são separadas. O gerador da simulaç�
 
 ### Relatório de validação (2026)
 
-Foram simuladas 13.200 partidas: 200 para cada ano de nascimento entre 1951 e 2016. Os resultados brutos agregados ficam em [tests/validation-report.json](./tests/validation-report.json).
+Foram simuladas 13.200 partidas: 200 para cada ano de nascimento entre 1951 e 2016. Este relatório é anterior ao sorteio das duas primeiras perguntas; os resultados brutos agregados ficam em [tests/validation-report.json](./tests/validation-report.json).
 
 | Métrica | Resultado | Meta |
 | --- | ---: | ---: |
@@ -97,7 +97,7 @@ Mantenha a vivência ativa no enunciado. Em itens infantis, escreva “quando vo
 
 ## Como o motor funciona
 
-O estado é uma distribuição uniforme sobre os anos de nascimento entre `ano atual - 75` e `ano atual - 10`. Cada resposta atualiza essa distribuição por uma verossimilhança. A seleção da pergunta usa ganho esperado de informação, penaliza repetição de categoria/janelas e sorteia entre as cinco melhores depois das duas perguntas iniciais. O resultado é a idade a partir da mediana, sempre apenas após 8 a 20 respostas, salvo o teto.
+O estado é uma distribuição uniforme sobre os anos de nascimento entre `ano atual - 75` e `ano atual - 10`. Cada resposta atualiza essa distribuição por uma verossimilhança. A seleção usa ganho esperado de informação e sorteia entre as cinco melhores candidatas desde a primeira pergunta. Nas duas primeiras, prioriza perguntas com janelas amplas; depois, penaliza repetição de categoria/janelas. Assim, as partidas podem variar, embora perguntas possam se repetir entre tentativas. O resultado é a idade a partir da mediana, sempre apenas após 8 a 20 respostas, salvo o teto.
 
 O histórico armazena `{ questionId, answer, posterior }` localmente em memória. Voltar restaura o estado e a mesma pergunta sem novo sorteio.
 

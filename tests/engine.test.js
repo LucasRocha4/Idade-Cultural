@@ -1,6 +1,8 @@
 "use strict";
 const assert = require("node:assert/strict");
 const E = require("../js/engine.js");
+const questions = require("../js/questions.js");
+const config = require("../js/config.js").engine;
 
 function check(name, fn) {
   try { fn(); console.log("✓ " + name); }
@@ -59,6 +61,42 @@ check("desfazer restaura exatamente pergunta, respostas e posterior", () => {
   assert.equal(state.currentQuestion.id, before.questionId);
   assert.deepEqual(state.posterior, before.posterior);
   assert.equal(state.answered.length, 0);
+});
+
+check("primeiras perguntas são sorteadas entre candidatas amplas e informativas", () => {
+  const first = E.initialize(questions, config, { currentYear: 2026, random: () => 0 });
+  const other = E.initialize(questions, config, { currentYear: 2026, random: () => 0.999 });
+  assert.notEqual(first.currentQuestion.id, other.currentQuestion.id);
+
+  for (const state of [first, other]) {
+    assert.ok(E.windowWidth(E.birthWindows(state.currentQuestion, 2026, config)) >= 20);
+  }
+
+  const secondFirst = E.answer(first, "yes", () => 0);
+  const firstId = secondFirst.answered[0].questionId;
+  const secondId = secondFirst.currentQuestion.id;
+  const secondOther = E.chooseNextQuestion(secondFirst, config, () => 0.999);
+  assert.notEqual(secondId, secondOther.id);
+  assert.notEqual(firstId, secondId);
+  assert.notEqual(firstId, secondOther.id);
+  assert.ok(E.windowWidth(E.birthWindows(secondOther, 2026, config)) >= 20);
+});
+
+check("partidas completas variam sem repetir perguntas e continuam reproduzíveis por semente", () => {
+  function play(seed) {
+    const random = E.seededRandom(seed);
+    const state = E.initialize(questions, config, { currentYear: 2026, random });
+    while (!state.finished) E.answer(state, "yes", random);
+    return state.answered.map((entry) => entry.questionId);
+  }
+
+  const sequences = Array.from({ length: 20 }, (_, i) => play(i + 1));
+  assert.deepEqual(play(1), sequences[0]);
+  assert.ok(new Set(sequences.map((sequence) => sequence[0])).size >= 4);
+  for (const sequence of sequences) {
+    assert.equal(new Set(sequence).size, sequence.length);
+    assert.ok(sequence.length >= config.minQuestions && sequence.length <= config.maxQuestions);
+  }
 });
 
 check("categoria repetida recebe penalidade", () => {

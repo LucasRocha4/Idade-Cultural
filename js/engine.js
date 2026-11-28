@@ -239,7 +239,6 @@
     const ranked = candidates.map((question) => ({ question, score: state.answered.length < 2 ? informationGain(state.posterior, question, state.years, state.currentYear, c) : penalizedScore(question, recent, state.posterior, state.years, state.currentYear, c) }))
       .sort((a, b) => b.score - a.score || a.question.id.localeCompare(b.question.id));
     if (!ranked.length) return null;
-    if (state.answered.length < 2 && !forceTop) return ranked[0].question;
     const pool = ranked.slice(0, c.topCandidates);
     return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))].question;
   }
