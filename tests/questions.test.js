@@ -15,6 +15,9 @@ for (const q of questions) {
     assert.ok(start === "atual" || end === "atual" || start <= end, q.id + ": período invertido");
   });
   assert.equal(q.idade.length, 2, q.id + ": idade inválida");
+  assert.ok(Number.isFinite(q.inicio), q.id + ": início da janela inválido");
+  assert.ok(Number.isFinite(q.fim) && q.inicio <= q.fim, q.id + ": fim da janela inválido");
+  assert.equal(typeof q.revisar, "boolean", q.id + ": indicador de revisão inválido");
   assert.ok(q.idade[0] >= 1, q.id + ": idade mínima inválida");
   assert.ok(q.idade[1] === null || q.idade[1] >= q.idade[0], q.id + ": idade máxima inválida");
   assert.ok(["V", "C"].includes(q.tipo), q.id + ": tipo inválido");

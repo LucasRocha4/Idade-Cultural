@@ -2122,6 +2122,14 @@ var QUESTIONS = [
   { id: 'n039', categoria: 'História e esporte', texto: 'Você assistiu ao 7 a 1 acontecer ao vivo?', dica: 'O jogo foi a semifinal da Copa de 2014.', periodo: [[2014, 2014]], idade: [6, null], tipo: 'C', piso: 0.30, pisoAntes: 0.08, confianca: 'alta' },
 ];
 
+QUESTIONS.forEach((question) => {
+  const starts = question.periodo.map(([start]) => start === "atual" ? new Date().getFullYear() : Number(start));
+  const ends = question.periodo.map(([, end]) => end === "atual" ? new Date().getFullYear() : Number(end));
+  if (!Number.isFinite(question.inicio)) question.inicio = Math.min(...starts);
+  if (!Number.isFinite(question.fim)) question.fim = Math.max(...ends);
+  if (typeof question.revisar !== "boolean") question.revisar = question.confianca === "baixa";
+});
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = QUESTIONS;
   module.exports.QUESTIONS = QUESTIONS;

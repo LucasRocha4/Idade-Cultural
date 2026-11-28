@@ -18,53 +18,32 @@ O motor é CommonJS no Node, mas usa os mesmos arquivos no navegador.
 
 ```sh
 node tests/engine.test.js
+node teste-motor.js
 node --check js/app.js
+node --check js/motor.js
 node --check js/share.js
-node tests/simulate.js --quick --runs 10
 node tests/questions.test.js
 ```
 
-A simulação completa solicitada (200 partidas para cada ano de nascimento, conjunto separado de calibração/validação) pode ser rodada com:
+A simulação adaptativa executa uma partida ideal e uma ruidosa para cada ano de nascimento entre 1955 e 2012:
 
 ```sh
-node tests/simulate.js > validation-report.json
-node tests/simulate.js --calibration > calibration-report.json
+node teste-motor.js
 ```
 
-As sementes de calibração e validação são separadas. O gerador da simulação usa uma curva logística própria, deslocamento individual, viés de familiaridade normal, 10% de respostas trocadas e 5% de incerteza quando o jogador viveu o item, sem reutilizar diretamente a fórmula de probabilidade do motor.
-
-### Relatório de validação (2026)
-
-Foram simuladas 13.200 partidas: 200 para cada ano de nascimento entre 1951 e 2016. Este relatório é anterior ao sorteio das duas primeiras perguntas; os resultados brutos agregados ficam em [tests/validation-report.json](./tests/validation-report.json).
-
-| Métrica | Resultado | Meta |
-| --- | ---: | ---: |
-| Erro absoluto médio | 3,86 anos | informativo |
-| Mediana do erro | 2,0 anos | ≤ 3 |
-| Acertos em ±3 anos | 71,75% | ≥ 60% |
-| Perguntas por partida (média) | 11,47 | ≤ 15 |
-| p90 de perguntas | 16 | ≤ 20 |
-
-| Faixa de nascimento | Erro médio | Mediana | Em ±3 anos |
-| --- | ---: | ---: | ---: |
-| 1951–1962 | 4,98 | 2 | 71,38% |
-| 1963–1974 | 3,60 | 2 | 71,79% |
-| 1975–1986 | 3,26 | 2 | 71,88% |
-| 1987–2000 | 3,16 | 2 | 73,61% |
-| 2001–2016 | 4,30 | 2 | 70,28% |
-
-Todas as metas do simulador foram atingidas. Como melhoria futura, priorizaria itens curtos, específicos e verificados para 1951–1962 e 2001–2016, faixas com maior erro médio — sem alterar os parâmetros do motor apenas para otimizar este gerador.
+O cenário ruidoso troca 10% das respostas conhecidas e escolhe “Não tenho certeza” em 15% das perguntas.
 
 ## Configuração
 
-Edite [js/config.js](./js/config.js):
+Edite [js/config.js](./js/config.js) para:
 
 - nome e subtítulo do site;
 - `shortUrl`: URL pública completa da página inicial, usada no card, no QR Code e nos metadados;
 - `ogImageUrl`: URL pública completa de `assets/og-image.png`;
 - `pixUrl` e `contactEmail`: destino Pix e e-mail (opcionais; os links ficam ocultos quando vazios);
-- parâmetros do motor (idades, confiança, parada e penalidades);
 - dimensões dos cards.
+
+Os parâmetros probabilísticos e os limites de parada do novo motor estão no objeto `CONSTANTS` de [js/motor.js](./js/motor.js).
 
 Os campos a preencher estão marcados com `PREENCHER` e começam vazios. No teste local, o QR Code usa a URL da página inicial do servidor local. Antes de publicar, preencha os dois URLs públicos e execute:
 
@@ -84,6 +63,9 @@ Edite `QUESTIONS` em [js/questions.js](./js/questions.js). Cada item precisa de:
   categoria: "cotidiano",
   texto: "Você já viveu este item?",
   dica: "Contexto curto e opcional.",
+  inicio: 1998,                  // início da época de auge/uso comum no Brasil
+  fim: 2005,                     // fim da época de auge/uso comum no Brasil
+  revisar: false,                // true quando a estimativa precisa de revisão
   periodo: [[1998, 2005]],       // anos reais em alta; use "atual" quando aplicável
   idade: [8, 25],               // alvo de vivência; null amplia ao início do domínio
   tipo: "V",                    // V: vivência pura; C: cultura que sobrevive
@@ -93,13 +75,13 @@ Edite `QUESTIONS` em [js/questions.js](./js/questions.js). Cada item precisa de:
 }
 ```
 
-Mantenha a vivência ativa no enunciado. Em itens infantis, escreva “quando você era criança”. O motor calcula `inicio - idadeMax` e `fim - idadeMin` e une remakes ou reprises.
+Mantenha a vivência ativa no enunciado. Em itens infantis, escreva “quando você era criança”. O banco atual deriva `inicio` e `fim` dos anos de referência já existentes em `periodo`, resolve “atual” pelo ano corrente e marca como `revisar: true` os itens que já tinham confiança baixa.
 
 ## Como o motor funciona
 
-O estado é uma distribuição uniforme sobre os anos de nascimento entre `ano atual - 75` e `ano atual - 10`. Cada resposta atualiza essa distribuição por uma verossimilhança. A seleção usa ganho esperado de informação e sorteia entre as cinco melhores candidatas desde a primeira pergunta. Nas duas primeiras, prioriza perguntas com janelas amplas; depois, penaliza repetição de categoria/janelas. Assim, as partidas podem variar, embora perguntas possam se repetir entre tentativas. O resultado é a idade a partir da mediana, sempre apenas após 8 a 20 respostas, salvo o teto.
+O estado é uma distribuição uniforme sobre os anos de nascimento entre `ano atual - 85` e `ano atual - 8`. “Vivi” e “Não vivi” atualizam a distribuição por Bayes; “Não tenho certeza” não a altera. A próxima pergunta minimiza a entropia esperada e é sorteada entre as três melhores, sem repetição. As duas primeiras priorizam janelas amplas. O jogo encerra após pelo menos 8 respostas quando 80% da massa cabe em três anos consecutivos, ou no máximo após 25 perguntas. A idade é calculada pela mediana da distribuição. Se chegar ao limite ainda espalhada, o resultado inclui uma faixa de 80% da distribuição.
 
-O histórico armazena `{ questionId, answer, posterior }` localmente em memória. Voltar restaura o estado e a mesma pergunta sem novo sorteio.
+O histórico armazena snapshots locais de `posterior`, respostas e pergunta atual. “Voltar” restaura a distribuição anterior, inclusive a partir do resultado. Todo o cálculo fica no navegador.
 
 ## Compartilhamento
 
