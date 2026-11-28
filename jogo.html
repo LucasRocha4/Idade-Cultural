@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jogue — Adivinho Sua Idade</title>
+  <meta name="description" content="Responda sobre suas lembranças brasileiras e descubra sua idade estimada nesta brincadeira grátis.">
+  <meta name="theme-color" content="#f2a65a">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para a pergunta</a>
+  <header class="game-header">
+    <a class="brand" href="index.html" aria-label="Adivinho Sua Idade, início">Adivinho <strong>Sua Idade</strong></a>
+    <button class="icon-button sound-button" type="button" aria-pressed="false" aria-label="Ativar sons">
+      <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 1a3 3 0 0 1 0 4m2-7a7 7 0 0 1 0 10"/></svg>
+      <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 1 5 5m0-5-5 5"/></svg>
+    </button>
+  </header>
+
+  <main id="conteudo" class="game-shell">
+    <section id="question-view" class="game-card" aria-live="polite" aria-atomic="true">
+      <div class="progress" aria-label="Seu progresso"><div id="progress-fill" class="progress__fill"></div></div>
+      <div class="question-topline">
+        <span id="category" class="category">Categoria</span>
+        <button id="back-button" class="text-button" type="button" aria-label="Voltar para a pergunta anterior">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Voltar
+        </button>
+      </div>
+      <div id="mascot" class="mascot mascot--thinking" aria-hidden="true">
+        <svg viewBox="0 0 96 96"><path d="M22 27C11 40 12 70 29 80c15 9 44 0 49-23 4-18-8-34-27-36-10-1-22 0-29 6Z"/><circle class="eye eye--left" cx="37" cy="48" r="3"/><circle class="eye eye--right" cx="63" cy="48" r="3"/><path class="mouth" d="M40 65q10-7 20 0"/></svg>
+      </div>
+      <h1 id="question-text" tabindex="-1">Carregando uma lembrança…</h1>
+      <p id="question-hint" class="hint" hidden></p>
+      <p id="micro-reaction" class="micro-reaction" aria-live="polite"></p>
+      <div class="answer-grid" role="group" aria-label="Sua resposta">
+        <button class="answer answer--yes" type="button" data-answer="yes"><span>Sim, vivi isso</span><small>Era comigo mesmo</small></button>
+        <button class="answer answer--no" type="button" data-answer="no"><span>Não vivi</span><small>Essa passou</small></button>
+        <button class="answer answer--unsure" type="button" data-answer="unsure"><span>Não lembro bem</span><small>Está naquela gaveta</small></button>
+      </div>
+      <p class="question-count" id="question-count">Pergunta em andamento</p>
+    </section>
+
+    <section id="result-view" class="game-card result-card" hidden aria-labelledby="result-title">
+      <div class="confetti" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <p class="eyebrow">Minha bola de cristal nostálgica diz…</p>
+      <h1 id="result-title" tabindex="-1">Você tem <span id="result-age">?</span> anos.</h1>
+      <p id="result-comment" class="result-comment"></p>
+      <div class="result-panel"><h2>Fator decisivo</h2><p id="decisive-factor"></p></div>
+      <div class="result-panel"><h2>Respostas que te entregaram</h2><p id="revealing-answers"></p></div>
+      <div class="result-actions">
+        <button id="share-button" class="button button--primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4-7 4-4 4 4M5 13v6h14v-6"/></svg>Compartilhar como imagem</button>
+        <button id="restart-button" class="button button--secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2-5.7L4 8m0-5v5h5"/></svg>Jogar de novo</button>
+        <button id="answers-button" class="text-button centered" type="button">Ver minhas respostas</button>
+      </div>
+      <p class="disclaimer">É uma brincadeira baseada em probabilidades, não um laudo de certidão de nascimento.</p>
+    </section>
+  </main>
+
+  <dialog id="answers-dialog" class="modal">
+    <div class="modal__head"><h2>Suas respostas</h2><button class="icon-button" type="button" data-close="answers-dialog" aria-label="Fechar respostas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <ol id="answers-list" class="answers-list"></ol>
+  </dialog>
+
+  <dialog id="share-dialog" class="modal share-modal">
+    <div class="modal__head"><h2>Seu card nostálgico</h2><button class="icon-button" type="button" data-close="share-dialog" aria-label="Fechar compartilhamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="format-switch" role="group" aria-label="Formato da imagem"><button type="button" class="active" data-format="feed">Feed 4:5</button><button type="button" data-format="stories">Stories 9:16</button></div>
+    <img id="share-preview" class="share-preview" alt="Prévia do seu card de resultado">
+    <div class="share-actions">
+      <button id="save-share" class="button button--primary" type="button">Salvar PNG</button>
+      <button id="copy-share" class="button button--secondary" type="button">Copiar</button>
+      <button id="native-share" class="button button--secondary" type="button">Compartilhar</button>
+    </div>
+    <p id="share-status" class="status" aria-live="polite"></p>
+  </dialog>
+
+  <footer class="site-footer compact"><a class="pix-link" href="https://seu-link-pix.example">Apoiar via Pix</a><span>Ajuda a pagar o servidor</span><a href="privacidade.html">Privacidade</a><a class="contact-link" href="mailto:contato@seu-site.example">Contato</a></footer>
+  <script src="js/config.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
