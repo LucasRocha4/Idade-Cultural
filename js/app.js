@@ -1,9 +1,8 @@
 (function () {
   "use strict";
 
-  if (!window.AgeEngine || !window.QUESTIONS || !window.APP_CONFIG) return;
-  const engine = AgeEngine;
-  const config = APP_CONFIG.engine;
+  if (!window.AdaptiveAgeMotor || !window.QUESTIONS || !window.APP_CONFIG) return;
+  const engine = AdaptiveAgeMotor;
   let state;
   let audioContext = null;
   let soundEnabled = new URLSearchParams(window.location.search).get("sound") === "1";
@@ -91,12 +90,12 @@
   }
 
   function expectedAnswer(question, year) {
-    return engine.probability(question, year, state.currentYear, config) >= .5 ? "yes" : "no";
+    return engine.pVivi(question, year) >= .5 ? "yes" : "no";
   }
 
   function chooseReaction(entry) {
     const noStreak = state.answered.slice(-3).every((item) => item.answer === "no") && state.answered.length >= 3;
-    const confidence = engine.analyzePosterior(state.posterior, state.years).massNearPeak >= .6;
+    const confidence = engine.concentration(state.posterior, state.years) >= .6;
     const peakIndex = state.posterior.indexOf(Math.max(...state.posterior));
     const question = QUESTIONS.find((q) => q.id === entry.questionId);
     if (noStreak) return pickReaction("streak", question);
@@ -114,8 +113,8 @@
     $("question-hint").textContent = question.dica || "";
     $("question-hint").hidden = !question.dica;
     $("back-button").disabled = state.history.length === 0;
-    $("progress-fill").style.width = Math.min(100, 5 + state.answered.length * 5) + "%";
-    $("question-count").textContent = state.answered.length ? "Lembrança " + (state.answered.length + 1) : "Primeira lembrança";
+    $("progress-fill").style.width = Math.max(5, engine.concentration(state.posterior, state.years) * 100) + "%";
+    $("question-count").textContent = "Pergunta " + (state.answered.length + 1);
     $("micro-reaction").textContent = initial ? "" : (state.lastReactionText || "");
     questionView.hidden = false;
     resultView.hidden = true;
@@ -133,17 +132,19 @@
 
   function factorText() {
     const decisive = state.result.decisive;
-    if (!decisive) return "O conjunto das suas respostas fez a diferença.";
+    if (!decisive) return "Não houve uma resposta conclusiva para destacar.";
     return "Você respondeu “" + answerLabels[decisive.answer] + "” a “" + decisive.question.texto + "” Essa foi a prova mais forte.";
   }
 
   function revealingAnswers() {
-    const entries = state.answered.map((entry) => {
+    const entries = state.answered.filter((entry) => entry.answer !== "unsure").map((entry) => {
       const question = state.questions.find((q) => q.id === entry.questionId);
-      const winning = engine.likelihood(question, entry.answer, state.result.birthYear, state.currentYear, config);
+      const probability = engine.pVivi(question, state.result.birthYear);
+      const winning = entry.answer === "yes" ? probability : 1 - probability;
       const odds = winning / (1 - winning || Number.EPSILON);
       return { entry, question, strength: Math.abs(Math.log(odds || Number.EPSILON)) };
     }).sort((a, b) => b.strength - a.strength).slice(0, 3);
+    if (!entries.length) return "Nenhuma resposta conclusiva foi registrada.";
     return entries.map(({ entry, question }) => answerLabels[entry.answer] + ": " + question.texto).join(" • ");
   }
 
@@ -160,6 +161,10 @@
     questionView.hidden = true;
     resultView.hidden = false;
     $("result-age").textContent = state.result.age;
+    const range = $("result-range");
+    range.hidden = state.result.confident;
+    range.textContent = state.result.confident ? "" :
+      "Faixa de confiança: entre " + state.result.ageRange.minimum + " e " + state.result.ageRange.maximum + " anos.";
     $("result-comment").textContent = comments(state.result.age);
     $("decisive-factor").textContent = factorText();
     $("revealing-answers").textContent = revealingAnswers();
@@ -168,7 +173,7 @@
   }
 
   function start() {
-    state = engine.initialize(QUESTIONS, config);
+    state = engine.initialize(QUESTIONS);
     state.lastReactionText = "";
     renderQuestion(true);
   }
@@ -197,6 +202,7 @@
   document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => $(button.dataset.close).close()));
   document.querySelector(".sound-button").addEventListener("click", toggleSound);
   $("back-button").addEventListener("click", goBack);
+  $("result-back-button").addEventListener("click", goBack);
   $("restart-button").addEventListener("click", start);
   $("answers-button").addEventListener("click", showAnswers);
   $("share-button").addEventListener("click", () => window.ShareCard.open(state.result, factorText()));
